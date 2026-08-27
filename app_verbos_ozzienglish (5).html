@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OZZIEnglish App</title>
+    <style>
+        :root {
+            --primary: #0A2540;
+            --secondary: #E31B23;
+            --accent: #FFC72C;
+            --bg: #F8FAFC;
+            --card: #FFFFFF;
+            --text: #1E293B;
+            --text-light: #64748B;
+            --success: #10B981;
+        }
+        
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; display: flex; justify-content: center; }
+        
+        .container { width: 100%; max-width: 800px; background: var(--card); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(10,37,64,0.08); text-align: center; }
+        
+        /* Ajuste do Logótipo para incorporar Imagem Real ou Fallback Elegante */
+        .logo-container { margin-bottom: 25px; position: relative; display: inline-block; min-height: 80px; width: 100%; max-width: 250px; }
+        .logo-img { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+        .logo-fallback { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--primary); color: white; align-items: center; justify-content: center; font-weight: bold; font-size: 22px; border-radius: 8px; letter-spacing: 1px; }
+        
+        h2, h3 { color: var(--primary); margin-top: 0; }
+        
+        /* Menu e Botões */
+        .screen { display: none; }
+        .active { display: block; animation: fadeIn 0.3s ease; }
+        
+        button { background: var(--primary); color: white; border: none; padding: 12px 24px; margin: 10px; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 600; transition: all 0.2s ease; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        button:hover { background: #133b63; transform: translateY(-1px); }
+        button:active { transform: translateY(1px); }
+        .btn-secondary { background: #64748B; }
+        .btn-secondary:hover { background: #475569; }
+        .btn-accent { background: var(--secondary); }
+        .btn-accent:hover { background: #b8141a; }
+        
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 25px; }
+        @media (max-width: 500px) { .menu-grid { grid-template-columns: 1fr; } }
+        
+        /* Tabela de Verbos melhorada */
+        .table-wrapper { overflow-x: auto; margin-top: 20px; border-radius: 8px; border: 1px solid #E2E8F0; max-height: 500px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 15px; }
+        th { background: var(--primary); color: white; padding: 12px; position: sticky; top: 0; z-index: 10; }
+        td { padding: 10px 12px; border-bottom: 1px solid #E2E8F0; vertical-align: middle; }
+        tr:nth-child(even) td { background: #F8FAFC; }
+        
+        .audio-btn { background: none; box-shadow: none; color: var(--primary); padding: 5px 8px; margin: 0; font-size: 14px; border: 1px solid #CBD5E1; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px; }
+        .audio-btn:hover { background: #F1F5F9; color: var(--secondary); border-color: var(--secondary); transform: none; }
+        .trans-text { font-size: 13px; color: var(--text-light); display: block; margin-top: 2px; }
+        
+        /* Inputs e Feedback */
+        input[type="text"] { width: 100%; max-width: 350px; padding: 12px; margin: 10px auto; border: 2px solid #E2E8F0; border-radius: 8px; font-size: 16px; transition: border-color 0.2s; display: block; }
+        input[type="text"]:focus { outline: none; border-color: var(--primary); }
+        
+        .feedback { font-weight: bold; margin: 15px 0; font-size: 18px; min-height: 27px; }
+        .mic-container { margin: 20px 0; }
+        .mic-active { animation: pulse 1.5s infinite; background: var(--secondary) !important; }
+        
+        .instruction-box { background: #EFF6FF; border-left: 4px solid #3B82F6; padding: 12px; text-align: left; font-size: 14px; margin-bottom: 20px; border-radius: 0 8px 8px 0; color: #1E40AF; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(227,27,35, 0.4); } 70% { box-shadow: 0 0 0 15px rgba(227,27,35, 0); } 100% { box-shadow: 0 0 0 0 rgba(227,27,35, 0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Estrutura de Logótipo Inteligente (Imagem ou Fallback de Texto) -->
+    <div class="logo-container">
+        <img src="logo.png" alt="OZZIEnglish" class="logo-img" onerror="this.style.display='none'; document.getElementById('fallbackLogo').style.display='flex';">
+        <div id="fallbackLogo" class="logo-fallback">OZZI<span style="color:var(--secondary)">English</span></div>
+    </div>
+
+    <!-- MENU PRINCIPAL -->
+    <div id="menu" class="screen active">
+        <h2>Painel de Treino Interativo</h2>
+        <p style="color: var(--text-light);">Selecione um dos modos abaixo para praticar os 86 verbos irregulares.</p>
+        <div class="menu-grid">
+            <button onclick="changeScreen('mod1'); renderList();">1. Lista & Pronúncia Individual</button>
+            <button onclick="changeScreen('mod2'); startWritingGame();">2. Jogo de Escrita</button>
+            <button onclick="changeScreen('mod3'); startSpeakingGame();">3. Jogo de Fala (Microfone)</button>
+            <button onclick="changeScreen('mod4'); startTranslationGame();">4. Jogo de Tradução</button>
+        </div>
+    </div>
+
+    <!-- MÓDULO 1: LISTA E ÁUDIO POR COLUNA -->
+    <div id="mod1" class="screen">
+        <h3>Lista de Verbos Irregulares</h3>
+        <p style="color: var(--text-light); font-size: 14px; margin-bottom: 10px;">Clique no botão 🔊 de cada coluna específica para ouvir a pronúncia exata daquele tempo verbal.</p>
+        <button onclick="changeScreen('menu')" class="btn-secondary">Voltar ao Menu</button>
+        
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Infinitivo</th>
+                        <th>Past Simple</th>
+                        <th>Particípio</th>
+                    </tr>
+                </thead>
+                <tbody id="verbTableBody">
+                    <!-- Gerado Dinamicamente -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MÓDULO 2: JOGO DE ESCRITA -->
+    <div id="mod2" class="screen">
+        <h3>Jogo de Escrita</h3>
+        <p>Complete as duas formas irregulares para o verbo no infinitivo:</p>
+        <h2 id="v2" style="color: var(--secondary); letter-spacing: 1px;">---</h2>
+        <p style="font-size:14px; color: var(--text-light);" id="t2"></p>
+        
+        <input type="text" id="ans2_past" placeholder="Past Simple" autocomplete="off">
+        <input type="text" id="ans2_part" placeholder="Past Participle" autocomplete="off">
+        
+        <button onclick="checkWritingGame()">Submeter Resposta</button>
+        <button onclick="changeScreen('menu')" class="btn-secondary">Sair</button>
+        <div id="fb2" class="feedback"></div>
+    </div>
+
+    <!-- MÓDULO 3: JOGO DE FALA CORRIGIDO -->
+    <div id="mod3" class="screen">
+        <h3>Jogo de Pronúncia</h3>
+        
+        <div class="instruction-box">
+            <strong>Dica do Microfone:</strong> Se o navegador bloquear o microfone devido ao acesso local, pode introduzir a sua resposta por escrito (como alternativa de contingência) ou testar o botão para ouvir o som correto primeiro!
+        </div>
+
+        <p>Diga ou escreva em voz alta a forma correta do <strong>Infinitivo</strong>:</p>
+        <h2 id="v3" style="color: var(--primary);">---</h2>
+        <p style="font-size:14px; color: var(--text-light);" id="t3"></p>
+        
+        <div class="mic-container">
+            <button id="micBtn" onclick="listenSpeech()" class="btn-accent">🎤 Ativar Microfone</button>
+            <button onclick="speak(currentVerb.infinitive)" class="btn-secondary" style="padding: 12px 15px;">🔊 Ouvir Exemplo</button>
+        </div>
+
+        <div style="margin-top: 15px;">
+            <input type="text" id="fallbackSpeechInput" placeholder="Ou digite aqui se o microfone falhar..." style="max-width: 280px; display: inline-block; margin: 0 5px; padding: 8px;">
+            <button onclick="checkFallbackSpeech()" style="padding: 8px 15px; margin: 0;">Validar Texto</button>
+        </div>
+
+        <button onclick="changeScreen('menu')" class="btn-secondary" style="margin-top:25px;">Sair do Modo</button>
+        <div id="fb3" class="feedback"></div>
+    </div>
+
+    <!-- MÓDULO 4: JOGO DE TRADUÇÃO -->
+    <div id="mod4" class="screen">
+        <h3>Jogo de Tradução</h3>
+        <p id="q4">Traduza a palavra abaixo:</p>
+        <h2 id="v4" style="color: var(--primary);">---</h2>
+        
+        <input type="text" id="ans4" placeholder="Escreva a tradução correta..." autocomplete="off">
+        
+        <button onclick="checkTranslationGame()">Verificar</button>
+        <button onclick="changeScreen('menu')" class="btn-secondary">Sair</button>
+        <div id="fb4" class="feedback"></div>
+    </div>
+</div>
+
+<script>
+    const verbList = [
+        { infinitive: "be", past: "was/were", participle: "been", translation: "ser, estar" },
+        { infinitive: "beat", past: "beat", participle: "beaten", translation: "bater" },
+        { infinitive: "become", past: "became", participle: "become", translation: "tornar-se" },
+        { infinitive: "begin", past: "began", participle: "begun", translation: "começar" },
+        { infinitive: "bite", past: "bit", participle: "bitten", translation: "morder" },
+        { infinitive: "blow", past: "blew", participle: "blown", translation: "soprar" },
+        { infinitive: "break", past: "broke", participle: "broken", translation: "quebrar" },
+        { infinitive: "bring", past: "brought", participle: "brought", translation: "trazer" },
+        { infinitive: "build", past: "built", participle: "built", translation: "construir" },
+        { infinitive: "buy", past: "bought", participle: "bought", translation: "comprar" },
+        { infinitive: "catch", past: "caught", participle: "caught", translation: "apanhar" },
+        { infinitive: "choose", past: "chose", participle: "chosen", translation: "escolher" },
+        { infinitive: "come", past: "came", participle: "come", translation: "vir" },
+        { infinitive: "cost", past: "cost", participle: "cost", translation: "custar" },
+        { infinitive: "cut", past: "cut", participle: "cut", translation: "cortar" },
+        { infinitive: "do", past: "did", participle: "done", translation: "fazer" },
+        { infinitive: "draw", past: "drew", participle: "drawn", translation: "desenhar, puxar" },
+        { infinitive: "drink", past: "drank", participle: "drunk", translation: "beber" },
+        { infinitive: "drive", past: "drove", participle: "driven", translation: "dirigir" },
+        { infinitive: "eat", past: "ate", participle: "eaten", translation: "comer" },
+        { infinitive: "fall", past: "fell", participle: "fallen", translation: "cair" },
+        { infinitive: "feel", past: "felt", participle: "felt", translation: "sentir" },
+        { infinitive: "fight", past: "fought", participle: "fought", translation: "lutar" },
+        { infinitive: "find", past: "found", participle: "found", translation: "encontrar" },
+        { infinitive: "fly", past: "flew", participle: "flown", translation: "voar" },
+        { infinitive: "forget", past: "forgot", participle: "forgotten", translation: "esquecer" },
+        { infinitive: "get", past: "got", participle: "got", translation: "obter, conseguir" },
+        { infinitive: "give", past: "gave", participle: "given", translation: "dar" },
+        { infinitive: "go", past: "went", participle: "gone", translation: "ir" },
+        { infinitive: "grow", past: "grew", participle: "grown", translation: "crescer" },
+        { infinitive: "hang", past: "hung", participle: "hung", translation: "pendurar" },
+        { infinitive: "have", past: "had", participle: "had", translation: "ter" },
+        { infinitive: "hear", past: "heard", participle: "heard", translation: "ouvir" },
+        { infinitive: "hide", past: "hid", participle: "hidden", translation: "esconder" },
+        { infinitive: "hit", past: "hit", participle: "hit", translation: "atingir" },
+        { infinitive: "hold", past: "held", participle: "held", translation: "abraçar" },
+        { infinitive: "hurt", past: "hurt", participle: "hurt", translation: "machucar" },
+        { infinitive: "keep", past: "kept", participle: "kept", translation: "manter" },
+        { infinitive: "know", past: "knew", participle: "known", translation: "saber, conhecer" },
+        { infinitive: "leave", past: "left", participle: "left", translation: "deixar, partir" },
+        { infinitive: "lend", past: "lent", participle: "lent", translation: "emprestar" },
+        { infinitive: "let", past: "let", participle: "let", translation: "deixar" },
+        { infinitive: "lie", past: "lay", participle: "lain", translation: "jazer" },
+        { infinitive: "light", past: "lit", participle: "lit", translation: "acender" },
+        { infinitive: "lose", past: "lost", participle: "lost", translation: "perder" },
+        { infinitive: "make", past: "made", participle: "made", translation: "fazer" },
+        { infinitive: "mean", past: "meant", participle: "meant", translation: "significar" },
+        { infinitive: "meet", past: "met", participle: "met", translation: "encontrar, conhecer" },
+        { infinitive: "pay", past: "paid", participle: "paid", translation: "pagar" },
+        { infinitive: "put", past: "put", participle: "put", translation: "pôr, colocar" },
+        { infinitive: "read", past: "read", participle: "read", translation: "ler" },
+        { infinitive: "ride", past: "rode", participle: "ridden", translation: "cavalgar" },
+        { infinitive: "ring", past: "rang", participle: "rung", translation: "tocar, telefonar" },
+        { infinitive: "rise", past: "rose", participle: "risen", translation: "erguer-se" },
+        { infinitive: "run", past: "ran", participle: "run", translation: "correr" },
+        { infinitive: "say", past: "said", participle: "said", translation: "dizer" },
+        { infinitive: "see", past: "saw", participle: "seen", translation: "ver" },
+        { infinitive: "sell", past: "sold", participle: "sold", translation: "vender" },
+        { infinitive: "send", past: "sent", participle: "sent", translation: "enviar" },
+        { infinitive: "shine", past: "shone", participle: "shone", translation: "brilhar" },
+        { infinitive: "shoot", past: "shot", participle: "shot", translation: "atirar, disparar" },
+        { infinitive: "show", past: "showed", participle: "shown", translation: "mostrar" },
+        { infinitive: "shut", past: "shut", participle: "shut", translation: "fechar" },
+        { infinitive: "sing", past: "sang", participle: "sung", translation: "cantar" },
+        { infinitive: "sit", past: "sat", participle: "sat", translation: "sentar-se" },
+        { infinitive: "sleep", past: "slept", participle: "slept", translation: "dormir" },
+        { infinitive: "speak", past: "spoke", participle: "spoken", translation: "falar" },
+        { infinitive: "spend", past: "spent", participle: "spent", translation: "gastar, passar" },
+        { infinitive: "stand", past: "stood", participle: "stood", translation: "ficar em pé" },
+        { infinitive: "steal", past: "stole", participle: "stolen", translation: "roubar" },
+        { infinitive: "swim", past: "swam", participle: "swum", translation: "nadar" },
+        { infinitive: "take", past: "took", participle: "taken", translation: "tomar, levar" },
+        { infinitive: "teach", past: "taught", participle: "taught", translation: "ensinar" },
+        { infinitive: "tear", past: "tore", participle: "torn", translation: "rasgar" },
+        { infinitive: "tell", past: "told", participle: "told", translation: "contar" },
+        { infinitive: "think", past: "thought", participle: "thought", translation: "pensar" },
+        { infinitive: "throw", past: "threw", participle: "thrown", translation: "atirar" },
+        { infinitive: "understand", past: "understood", participle: "understood", translation: "compreender" },
+        { infinitive: "wake", past: "woke", participle: "woken", translation: "acordar" },
+        { infinitive: "wear", past: "wore", participle: "worn", translation: "vestir, usar" },
+        { infinitive: "win", past: "won", participle: "won", translation: "ganhar" },
+        { infinitive: "write", past: "wrote", participle: "written", translation: "escrever" },
+        { infinitive: "burn", past: "burned/burnt", participle: "burned/burnt", translation: "queimar" },
+        { infinitive: "learn", past: "learned/learnt", participle: "learned/learnt", translation: "aprender" },
+        { infinitive: "dream", past: "dreamed/dreamt", participle: "dreamed/dreamt", translation: "sonhar" },
+        { infinitive: "smell", past: "smelled/smelt", participle: "smelled/smelt", translation: "cheirar" }
+    ];
+
+    let currentVerb = null;
+    let translationDirection = true;
+
+    function changeScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+        document.querySelectorAll('.feedback').forEach(f => f.innerHTML = "");
+    }
+
+    // Função de áudio global refinada
+    function speak(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel(); // Para qualquer fala ativa anterior
+            let cleanText = text.replace('/', ' or '); // Melhora pronúncia de barras como 'was/were'
+            let msg = new SpeechSynthesisUtterance(cleanText);
+            msg.lang = 'en-US';
+            msg.rate = 0.9; // Um pouco mais lento para ser didático
+            window.speechSynthesis.speak(msg);
+        } else {
+            alert("O seu dispositivo não suporta reprodução de voz nativa.");
+        }
+    }
+
+    // Modo 1: Renderização com áudio individual real por coluna
+    function renderList() {
+        const tbody = document.getElementById('verbTableBody');
+        tbody.innerHTML = "";
+        verbList.forEach(v => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>
+                        <button class="audio-btn" onclick="speak('${v.infinitive}')">🔊 <strong>${v.infinitive}</strong></button>
+                        <span class="trans-text">${v.translation}</span>
+                    </td>
+                    <td>
+                        <button class="audio-btn" onclick="speak('${v.past}')">🔊 ${v.past}</button>
+                    </td>
+                    <td>
+                        <button class="audio-btn" onclick="speak('${v.participle}')">🔊 ${v.participle}</button>
+                    </td>
+                </tr>`;
+        });
+    }
+
+    // Modo 2: Escrita
+    function startWritingGame() {
+        currentVerb = verbList[Math.floor(Math.random() * verbList.length)];
+        document.getElementById('v2').innerText = currentVerb.infinitive.toUpperCase();
+        document.getElementById('t2').innerText = `Significado: ${currentVerb.translation}`;
+        document.getElementById('ans2_past').value = "";
+        document.getElementById('ans2_part').value = "";
+        document.getElementById('ans2_past').focus();
+    }
+
+    function checkWritingGame() {
+        let p = document.getElementById('ans2_past').value.trim().toLowerCase();
+        let pt = document.getElementById('ans2_part').value.trim().toLowerCase();
+        
+        // Permite correspondência mesmo com variações de barra
+        let targetPast = currentVerb.past.toLowerCase();
+        let targetPart = currentVerb.participle.toLowerCase();
+
+        let isPastCorrect = (p === targetPast || targetPast.split('/').includes(p));
+        let isPartCorrect = (pt === targetPart || targetPart.split('/').includes(pt));
+
+        if(isPastCorrect && isPartCorrect) {
+            document.getElementById('fb2').innerHTML = "<span style='color:var(--success);'>Correto! Excelente. 🎉</span>";
+            setTimeout(startWritingGame, 1500);
+        } else {
+            document.getElementById('fb2').innerHTML = `<span style='color:var(--secondary);'>Incorreto! Esperado: ${currentVerb.past} / ${currentVerb.participle}</span>`;
+        }
+    }
+
+    // Modo 3: Fala com correções de APIs locais e Input Fallback
+    function startSpeakingGame() {
+        currentVerb = verbList[Math.floor(Math.random() * verbList.length)];
+        document.getElementById('v3').innerText = currentVerb.infinitive;
+        document.getElementById('t3').innerText = `Significado: ${currentVerb.translation}`;
+        document.getElementById('fallbackSpeechInput').value = "";
+    }
+
+    function listenSpeech() {
+        const micBtn = document.getElementById('micBtn');
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        
+        if (!SpeechRecognition) {
+            document.getElementById('fb3').innerHTML = "<span style='color:var(--secondary);'>O seu navegador não suporta microfone local diretamente. Use o campo de texto alternativo abaixo!</span>";
+            return;
+        }
+
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'en-US';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        micBtn.classList.add('mic-active');
+        micBtn.innerText = "🎤 A escutar...";
+        document.getElementById('fb3').innerHTML = "<span style='color:var(--primary);'>Pode falar agora...</span>";
+
+        recognition.start();
+
+        recognition.onresult = function(event) {
+            let resultText = event.results[0][0].transcript.trim().toLowerCase();
+            let target = currentVerb.infinitive.toLowerCase();
+
+            if(resultText === target || resultText.includes(target)) {
+                document.getElementById('fb3').innerHTML = `<span style='color:var(--success);'>Pronúncia correta! Ouvi: "${resultText}" 🎉</span>`;
+                setTimeout(startSpeakingGame, 2000);
+            } else {
+                document.getElementById('fb3').innerHTML = `<span style='color:var(--secondary);'>Ouvi "${resultText}". Esperado: "${target}". Tente novamente!</span>`;
+            }
+        };
+
+        recognition.onerror = function(event) {
+            console.error(event.error);
+            document.getElementById('fb3').innerHTML = `<span style='color:var(--secondary);'>Erro no microfone (${event.error}). Use o Chrome/Edge ou digite no campo abaixo!</span>`;
+            resetMicBtn();
+        };
+
+        recognition.onend = function() {
+            resetMicBtn();
+        };
+    }
+
+    function resetMicBtn() {
+        const micBtn = document.getElementById('micBtn');
+        micBtn.classList.remove('mic-active');
+        micBtn.innerText = "🎤 Ativar Microfone";
+    }
+
+    function checkFallbackSpeech() {
+        let val = document.getElementById('fallbackSpeechInput').value.trim().toLowerCase();
+        if(val === currentVerb.infinitive.toLowerCase()) {
+            document.getElementById('fb3').innerHTML = "<span style='color:var(--success);'>Texto correto! Avançando... ✨</span>";
+            setTimeout(startSpeakingGame, 1500);
+        } else {
+            document.getElementById('fb3').innerHTML = `<span style='color:var(--secondary);'>Incorreto. O infinitivo correto é "${currentVerb.infinitive}".</span>`;
+        }
+    }
+
+    // Modo 4: Tradução
+    function startTranslationGame() {
+        currentVerb = verbList[Math.floor(Math.random() * verbList.length)];
+        translationDirection = Math.random() > 0.5;
+        document.getElementById('ans4').value = "";
+
+        if(translationDirection) {
+            document.getElementById('q4').innerText = "Qual é a tradução em Português para:";
+            document.getElementById('v4').innerText = currentVerb.infinitive;
+        } else {
+            document.getElementById('q4').innerText = "Qual é o verbo em Inglês (Infinitivo) para:";
+            document.getElementById('v4').innerText = currentVerb.translation.split(',')[0];
+        }
+    }
+
+    function checkTranslationGame() {
+        let ans = document.getElementById('ans4').value.trim().toLowerCase();
+        let isCorrect = false;
+
+        if(translationDirection) {
+            isCorrect = currentVerb.translation.toLowerCase().includes(ans) && ans.length >= 2;
+        } else {
+            isCorrect = (ans === currentVerb.infinitive.toLowerCase());
+        }
+
+        if(isCorrect) {
+            document.getElementById('fb4').innerHTML = "<span style='color:var(--success);'>Perfeito! Concluído. 🌟</span>";
+            setTimeout(startTranslationGame, 1500);
+        } else {
+            let correctAns = translationDirection ? currentVerb.translation : currentVerb.infinitive;
+            document.getElementById('fb4').innerHTML = `<span style='color:var(--secondary);'>Errado. Resposta ideal: ${correctAns}</span>`;
+        }
+    }
+</script>
+</body>
+</html>
